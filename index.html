@@ -76,10 +76,18 @@ h2{font-size:clamp(32px,4.2vw,52px);color:var(--hd)}
 .hint{text-align:center;margin:18px 0 0;font-weight:800;color:var(--hd);min-height:28px}
 .note{text-align:center;font-size:14px;color:var(--muted);margin:10px auto 0;max-width:60ch}
 .cores{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
-.sw{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-.sw button{width:62px;height:62px;border-radius:18px;border:3px solid transparent;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.ctl{margin-top:22px;display:grid;gap:16px}
+.ctl h3{font-family:'Nunito Sans',sans-serif;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.pat{display:flex;flex-wrap:wrap;gap:8px}
+.pat button{font:inherit;font-weight:700;border:0;border-radius:999px;min-height:46px;padding:0 18px;background:var(--card);color:var(--hd);cursor:pointer;box-shadow:inset 0 0 0 2px var(--line)}
+.pat button[aria-pressed=true]{background:var(--dg);color:var(--lg);box-shadow:none}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:48px;height:48px;border-radius:14px;border:3px solid transparent;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.14);transition:transform .15s}
+.sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed=true]{border-color:var(--ink);transform:translateY(-3px)}
-.board svg{width:100%;height:auto;display:block}.board .tile{cursor:pointer;transition:fill .2s}
+.board .tile{transition:fill .35s ease}
+.tip{font-size:14px;color:var(--muted);margin:4px 0 0}
+.board svg{width:100%;height:auto;display:block}.board .tile{cursor:pointer}
 .order{background:var(--dg);color:#fff}.order h2{color:#fff}.order .lead2{color:#D5E8DC}
 .ogrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:start;margin-top:32px}
 .form{background:#fff;color:#0C1A14;border-radius:32px;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -167,8 +175,12 @@ footer a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;
  <div>
   <span class="eyebrow" style="background:var(--card)">Cores</span>
   <h2>Monte o desenho do seu piso</h2>
-  <p class="lead2">Escolha uma cor e toque nas placas. Dá para fazer amarelinha, caminho ou o desenho que o play pedir.</p>
-  <div class="sw" role="group" aria-label="Cor da placa" id="sw"></div>
+  <p class="lead2">Escolha o desenho e as duas cores: o piso muda na hora. Depois, toque numa placa para trocar só ela.</p>
+  <div class="ctl">
+   <div><h3>Desenho</h3><div class="pat" role="group" aria-label="Desenho do piso" id="pat"></div></div>
+   <div><h3>Cor 1</h3><div class="sw" role="group" aria-label="Cor 1" id="sw1"></div></div>
+   <div><h3>Cor 2</h3><div class="sw" role="group" aria-label="Cor 2" id="sw2"></div></div>
+  </div>
   <p class="lead2" style="font-size:15px">Ilustração. As cores disponíveis e o tamanho das placas vêm no orçamento.</p>
  </div>
  <div class="board" id="board"></div>
@@ -254,13 +266,21 @@ $('ruler').innerHTML=MM.map((m,i)=>`<div class="mm" data-i="${i}"><i style="heig
 $('quick').innerHTML=FAIXA.map(f=>`<button type="button" aria-pressed="false" data-a="${f[1]}" data-b="${f[2]}">${f[0]}</button>`).join('');
 document.querySelectorAll('#quick button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#quick button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');const a=+b.dataset.a,z=+b.dataset.b;
  document.querySelectorAll('.mm').forEach((m,i)=>m.classList.toggle('on',i>=a&&i<=z));$('hint').textContent=`${b.textContent}: de ${MM[a]} a ${MM[z]} mm (referência)`}));
-let cur=1;const G=6,board=Array.from({length:G*G},(_,i)=>((i%G)+Math.floor(i/G))%2?0:2);
-$('sw').innerHTML=COLS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="${NAMES[i]}" aria-pressed="${i===cur}" data-c="${i}"></button>`).join('');
-function drawBoard(){let s='';for(let r=0;r<G;r++)for(let c=0;c<G;c++){const x=210+(c-r)*34,y=60+(c+r)*19.4;s+=`<path class="tile" data-i="${r*G+c}" d="${iso(x,y,34)}" fill="${COLS[board[r*G+c]]}" stroke="#0B3D2C" stroke-width="2"/>`}
- $('board').innerHTML=`<svg viewBox="0 0 420 330" role="img" aria-label="Tabuleiro de placas para colorir">${s}<path d="M6 176 l204 117 v14 l-204 -117z" fill="#062519"/><path d="M210 293 l204 -117 v14 l-204 117z" fill="#08301F"/></svg>`;
- document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>{board[+t.dataset.i]=cur;t.setAttribute('fill',COLS[cur])}))}
-drawBoard();
-document.querySelectorAll('#sw button').forEach(b=>b.addEventListener('click',()=>{cur=+b.dataset.c;document.querySelectorAll('#sw button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+const G=8,TW=25;let c1=0,c2=2,pat='xadrez';
+const PATS={xadrez:['Xadrez',(r,c)=>(r+c)%2],listras:['Listras',(r,c)=>c%2],caminho:['Caminho',(r,c)=>Math.abs(r-c)<=1?1:0],moldura:['Moldura',(r,c)=>(r===0||c===0||r===G-1||c===G-1)?1:0],liso:['Liso',()=>0]};
+let lay=[];
+function setPat(k){pat=k;lay=Array.from({length:G*G},(_,i)=>PATS[k][1](Math.floor(i/G),i%G))}
+function paint(wave){document.querySelectorAll('.tile').forEach(t=>{const i=+t.dataset.i,r=Math.floor(i/G),c=i%G;t.style.transitionDelay=wave?((r+c)*28)+'ms':'0ms';t.setAttribute('fill',COLS[lay[i]?c2:c1])})}
+function drawBoard(){let s='';for(let r=0;r<G;r++)for(let c=0;c<G;c++){const x=210+(c-r)*TW,y=48+(c+r)*TW*.57;s+=`<path class="tile" data-i="${r*G+c}" d="${iso(x,y,TW)}" fill="${COLS[lay[r*G+c]?c2:c1]}" stroke="#0B3D2C" stroke-width="2"/>`}
+ const bx=210-G*TW,by=48+G*TW*.57,ex=210,ey=48+2*G*TW*.57;
+ $('board').innerHTML=`<svg viewBox="0 0 420 330" role="img" aria-label="Simulação de piso em placas">${s}<path d="M${bx} ${by} L${ex} ${ey} v14 L${bx} ${by+14}z" fill="#062519"/><path d="M${ex} ${ey} L${420-bx} ${by} v14 L${ex} ${ey+14}z" fill="#08301F"/></svg>`;
+ document.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>{const i=+t.dataset.i;lay[i]=lay[i]?0:1;t.style.transitionDelay='0ms';t.setAttribute('fill',COLS[lay[i]?c2:c1])}))}
+setPat(pat);drawBoard();
+$('pat').innerHTML=Object.entries(PATS).map(([k,v])=>`<button type="button" aria-pressed="${k===pat}" data-p="${k}">${v[0]}</button>`).join('');
+document.querySelectorAll('#pat button').forEach(b=>b.addEventListener('click',()=>{setPat(b.dataset.p);document.querySelectorAll('#pat button').forEach(x=>x.setAttribute('aria-pressed',x===b));paint(true)}));
+function swatches(id,get,set){$(id).innerHTML=COLS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="${NAMES[i]}" aria-pressed="${i===get()}" data-c="${i}"></button>`).join('');
+ $(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{set(+b.dataset.c);$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));paint(true)}))}
+swatches('sw1',()=>c1,v=>c1=v);swatches('sw2',()=>c2,v=>c2=v);
 function monta(){const t='Olá! Quero um orçamento de piso da Threebor.\nEstado: '+$('estado').value+'\nCidade: '+($('cidade').value.trim()||'(informar)')+'\nUso: '+$('uso').value+'\nÁrea: '+($('m2').value.trim()?$('m2').value.trim()+' m²':'(informar)')+'\nPara quando: '+$('prazo').value+($('pdf').checked?'\nPreciso de proposta em PDF para a assembleia.':'')+'\n(Site Threebor)';
  $('msg').textContent=t;$('enviar').href='https://wa.me/'+NUM+'?text='+encodeURIComponent(t);$('fab').href='https://wa.me/'+NUM+'?text='+encodeURIComponent('Olá! Vim pelo site da Threebor e quero um orçamento de piso.')}
 ['estado','cidade','uso','m2','prazo','pdf'].forEach(i=>{$(i).addEventListener('input',monta);$(i).addEventListener('change',monta)});
