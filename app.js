@@ -3,13 +3,17 @@
 'use strict';
 /* ===== CONFIGURAÇÃO: trocar só aqui ===== */
 const CFG={
- NUM:'5511997030990', // WhatsApp que atende a Threebor (55 + DDD + número)
- HORARIO:'',          // ex.: 'Segunda a sexta, das 8h às 17h'. Vazio = não aparece
+ NUMS:['5511997030990','5527998333563'], // WhatsApps que atendem a Threebor (55 + DDD + número). Cada visitante cai em um deles e fica com ele.
+ HORARIO:'Segunda a sexta, das 7h às 16h24',  // jornada de 42 h semanais (EC 141/2026, a partir de 16/12/2026). Vazio = não aparece
  REG_URL:'',          // endereço do Apps Script da planilha de contatos. Vazio = não registra
  PIXEL_ID:'',         // Pixel da Meta da Threebor. Vazio = desligado
  GA_ID:''             // Google Analytics 4 (G-XXXX). Vazio = desligado
 };
 const $=i=>document.getElementById(i), $$=s=>document.querySelectorAll(s);
+/* Qual WhatsApp atende este visitante: sorteia um e guarda, para a mesma pessoa falar sempre com o mesmo atendente */
+const NUM=(()=>{let n='';try{n=localStorage.getItem('tb_num')||''}catch(e){}
+ if(CFG.NUMS.indexOf(n)<0){n=CFG.NUMS[Math.floor(Math.random()*CFG.NUMS.length)];try{localStorage.setItem('tb_num',n)}catch(e){}}return n})();
+const fmt=n=>{n=n.slice(2);return '('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLS=['#2E8B57','#9BD54B','#FFC93C','#2F6FB8','#C8442E','#1C1F1D'];
 const NAMES=['Verde','Verde-claro','Amarelo','Azul','Vermelho','Preto'];
@@ -96,7 +100,7 @@ if(!calm&&matchMedia('(hover:hover) and (pointer:fine)').matches)$$('[data-tilt]
 
 /* ===== Mensagens do WhatsApp (com o código de origem) ===== */
 let usoSel='Play e parquinho';
-const wa=(t,b)=>'https://wa.me/'+CFG.NUM+'?text='+encodeURIComponent(t+'\n(Site Threebor · ref '+ref(b)+')');
+const wa=(t,b)=>'https://wa.me/'+NUM+'?text='+encodeURIComponent(t+'\n(Site Threebor · ref '+ref(b)+')');
 const COMPLETAR='\nCidade: \nÁrea aproximada (m²): ';
 function formMsg(){const m=$('m2').value.match(/\d+(?:[,\.]\d+)?/),m2=m?m[0]:'',cid=$('cidade').value.replace(/[<>\u0000-\u001F]/g,' ').trim().slice(0,60);
  return 'Olá! Quero um orçamento de piso da Threebor.\nUso: '+usoSel+'\nCidade: '+cid+'\nÁrea aproximada (m²): '+m2+(mexeu?'\nDesenho que montei no site: '+desc():'')}
@@ -125,7 +129,7 @@ if(CFG.PIXEL_ID||CFG.GA_ID){let c=null;try{c=localStorage.getItem('tb_ck')}catch
   $('ckN').onclick=()=>{try{localStorage.setItem('tb_ck','n')}catch(e){}$('ck').hidden=true}}}
 
 /* ===== Telefone e horário vêm da configuração ===== */
-const n=CFG.NUM.slice(2);$('fone').textContent='('+n.slice(0,2)+') '+n.slice(2,-4)+'-'+n.slice(-4);
+$('fone').textContent=CFG.NUMS.map(fmt).join(' ou ');
 if(CFG.HORARIO){$('hora').textContent=' '+CFG.HORARIO+'.';const h=$('hora2');h.appendChild(document.createElement('br'));h.appendChild(document.createTextNode('Atendimento: '+CFG.HORARIO))}
 monta();
 })();
