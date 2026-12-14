@@ -43,17 +43,21 @@ try{ORIGEM=origemAtual();
 const ref=b=>'TB-'+b+'-'+ORIGEM;
 
 /* ===== Placa 3D ===== */
-const ESP=[[10,'Academia'],[20,'Academia e play com brinquedo baixo'],[30,'Play com brinquedo baixo ou alto'],[50,'Play com brinquedo alto']];
+/* Espessuras no mesmo padrão da prévia da Kasfloor (10 a 50 mm). Confirmar com a fábrica quais a Threebor faz. */
+const ESP=[[10,'Academia'],[15,'Academia'],[20,'Academia e play com brinquedo baixo'],[25,'Play com brinquedo baixo'],[30,'Play com brinquedo baixo ou alto'],[40,'Play com brinquedo alto'],[50,'Play com brinquedo alto']];
 /* Medidas da placa no mesmo padrão da Kasfloor: 50 × 50 cm e 100 × 100 cm */
 const TAM=[[50,'0,25 m²','4 placas'],[100,'1 m²','1 placa']];
 let cm=100,mm=20,pc=0,rz=35,rx=60,auto=!calm;
 const slab=$('slab');
-function placa(){const t=TAM.find(e=>e[0]===cm);slab.style.setProperty('--mm',mm);slab.style.setProperty('--w',cm===50?'min(165px,32cqw)':'min(250px,48cqw)');slab.style.setProperty('--c',COLS[pc]);
- $('rd').textContent=mm+' mm';$('rdm').textContent=cm+' × '+cm+' cm';$('med').textContent=cm+' × '+cm+' cm × '+mm+' mm';$('area').textContent=t[1];$('pm2').textContent=t[2];
+function placa(){const t=TAM.find(e=>e[0]===cm);slab.style.setProperty('--mm',mm);slab.style.setProperty('--c',COLS[pc]);
+ $('rd').textContent=mm+' mm';$('med').textContent=cm+' × '+cm+' cm × '+mm+' mm';$('area').textContent=t[1];$('pm2').textContent=t[2];
  $('ref').textContent=ESP.find(e=>e[0]===mm)[1];}
 function gira(){slab.style.setProperty('--rz',rz+'deg');slab.style.setProperty('--rx',rx+'deg')}
-$('esp').innerHTML=ESP.map(e=>`<button type="button" aria-pressed="${e[0]===mm}" data-m="${e[0]}">${e[0]} mm</button>`).join('');
-$$('#esp button').forEach(b=>b.addEventListener('click',()=>{mm=+b.dataset.m;$$('#esp button').forEach(x=>x.setAttribute('aria-pressed',x===b));placa();monta()}));
+/* espessura: régua com as marcas, igual à prévia da Kasfloor */
+const espR=$('espR');espR.max=ESP.length-1;espR.value=ESP.findIndex(e=>e[0]===mm);
+$('espT').innerHTML=ESP.map(e=>`<span>${e[0]}</span>`).join('');
+const poeEsp=()=>{mm=ESP[+espR.value][0];espR.setAttribute('aria-valuetext',mm+' milímetros');placa();monta()};
+espR.addEventListener('input',poeEsp);espR.addEventListener('change',poeEsp);
 $('tam').innerHTML=TAM.map(e=>`<button type="button" aria-pressed="${e[0]===cm}" data-t="${e[0]}">${e[0]} × ${e[0]} cm</button>`).join('');
 $$('#tam button').forEach(b=>b.addEventListener('click',()=>{cm=+b.dataset.t;$$('#tam button').forEach(x=>x.setAttribute('aria-pressed',x===b));placa();monta()}));
 $('swp').innerHTML=COLS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="${NAMES[i]}" title="${NAMES[i]}" aria-pressed="${i===pc}" data-c="${i}"></button>`).join('');
