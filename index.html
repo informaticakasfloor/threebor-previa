@@ -84,9 +84,10 @@ h2{font-size:clamp(30px,3.6vw,46px);border-top:2px solid var(--ink);padding-top:
 /* ---- 3D: placa ---- */
 .p3,.sim{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:center}
 .sim{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
-.stage{position:relative;aspect-ratio:4/3;background:var(--soft);perspective:1100px;overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.p3 .stage{align-self:start}
+.stage{position:relative;aspect-ratio:4/3;container-type:inline-size;background:var(--soft);perspective:1100px;overflow:hidden;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .stage:active,.board:active{cursor:grabbing}
-.slab{--w:250px;--mm:20;--h:calc(var(--mm)*1.4px);--c:#2E8B57;--rx:60deg;--rz:35deg;position:absolute;left:50%;top:52%;width:var(--w);height:var(--w);margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz))}
+.slab{--w:min(250px,48cqw);--mm:20;--h:calc(var(--mm)*1.4px);--c:#2E8B57;--rx:60deg;--rz:35deg;position:absolute;left:50%;top:52%;width:var(--w);height:var(--w);margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateZ(var(--rz))}
 .slab i{position:absolute;display:block;background:var(--gran);background-color:var(--c);transition:background-color .35s,height .45s cubic-bezier(.2,.7,.2,1),width .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1)}
 .slab .gnd{inset:-10%;background:radial-gradient(closest-side,rgba(0,0,0,.34),transparent);transform:translateZ(-1px)}
 .slab .bot{inset:0;background:#0E0E0E}
@@ -219,18 +220,19 @@ footer a{color:var(--ink);display:inline-flex;align-items:center;min-height:44px
 </div></section>
 
 <section id="placa"><div class="wrap sec">
- <div class="head"><span class="num">03</span><div><h2>A placa por todos os lados</h2><p>Arraste para girar. Troque a espessura e a cor e veja como a placa fica.</p></div></div>
+ <div class="head"><span class="num">03</span><div><h2>A placa por todos os lados</h2><p>Arraste para girar. Troque a medida, a espessura e a cor e veja como a placa fica.</p></div></div>
  <div class="p3">
   <div class="stage" id="stage" tabindex="0" role="img" aria-label="Placa de borracha em 3D. Use as setas do teclado para girar.">
    <div class="slab" id="slab"><i class="gnd"></i><i class="bot"></i><i class="sx a"></i><i class="sx b"></i><i class="sy a"></i><i class="sy b"></i><i class="top"></i></div>
-   <div class="read" aria-live="polite"><small>Espessura</small><span id="rd">20 mm</span></div>
+   <div class="read" aria-live="polite"><small>Espessura</small><span id="rd">20 mm</span><small id="rdm" style="margin-top:6px;letter-spacing:0;text-transform:none;font-size:15px">100 × 100 cm</small></div>
    <span class="hint"><svg width="16" height="16" aria-hidden="true"><use href="#rot"/></svg>Arraste para girar</span>
   </div>
   <div class="ctl">
+   <div><h3>Medida da placa</h3><div class="seg" role="group" aria-label="Medida da placa" id="tam"></div></div>
    <div><h3>Espessura</h3><div class="seg" role="group" aria-label="Espessura da placa" id="esp"></div></div>
    <div><h3>Cor</h3><div class="sw" role="group" aria-label="Cor da placa" id="swp"></div></div>
-   <div><div class="spec"><span>Uso de referência</span><b id="ref">Academia e play com brinquedo baixo</b></div><div class="spec"><span>Material</span><b>Borracha reciclada de pneu</b></div></div>
-   <a class="btn wa" data-msg="placa" data-b="PLACA" target="_blank" rel="noopener"><svg width="20" height="20" aria-hidden="true"><use href="#wa"/></svg><span id="pbt">Orçar placa de 20 mm</span></a>
+   <div><div class="spec"><span>Medida</span><b id="med">100 × 100 cm × 20 mm</b></div><div class="spec"><span>Área por placa</span><b id="area">1 m²</b></div><div class="spec"><span>Placas por m²</span><b id="pm2">1 placa</b></div><div class="spec"><span>Uso de referência</span><b id="ref">Academia e play com brinquedo baixo</b></div><div class="spec"><span>Material</span><b>Borracha reciclada de pneu</b></div></div>
+   <a class="btn wa" data-msg="placa" data-b="PLACA" target="_blank" rel="noopener"><svg width="20" height="20" aria-hidden="true"><use href="#wa"/></svg><span id="pbt">Orçar esta placa</span></a>
    <p class="nota" style="margin-top:0">Imagem ilustrativa. Medidas e cores disponíveis são confirmadas no orçamento.</p>
   </div>
  </div>

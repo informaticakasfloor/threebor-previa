@@ -44,12 +44,18 @@ const ref=b=>'TB-'+b+'-'+ORIGEM;
 
 /* ===== Placa 3D ===== */
 const ESP=[[10,'Academia'],[20,'Academia e play com brinquedo baixo'],[30,'Play com brinquedo baixo ou alto'],[50,'Play com brinquedo alto']];
-let mm=20,pc=0,rz=35,rx=60,auto=!calm;
+/* Medidas da placa no mesmo padrão da Kasfloor: 50 × 50 cm e 100 × 100 cm */
+const TAM=[[50,'0,25 m²','4 placas'],[100,'1 m²','1 placa']];
+let cm=100,mm=20,pc=0,rz=35,rx=60,auto=!calm;
 const slab=$('slab');
-function placa(){slab.style.setProperty('--mm',mm);slab.style.setProperty('--c',COLS[pc]);$('rd').textContent=mm+' mm';$('ref').textContent=ESP.find(e=>e[0]===mm)[1];$('pbt').textContent='Orçar placa de '+mm+' mm'}
+function placa(){const t=TAM.find(e=>e[0]===cm);slab.style.setProperty('--mm',mm);slab.style.setProperty('--w',cm===50?'min(165px,32cqw)':'min(250px,48cqw)');slab.style.setProperty('--c',COLS[pc]);
+ $('rd').textContent=mm+' mm';$('rdm').textContent=cm+' × '+cm+' cm';$('med').textContent=cm+' × '+cm+' cm × '+mm+' mm';$('area').textContent=t[1];$('pm2').textContent=t[2];
+ $('ref').textContent=ESP.find(e=>e[0]===mm)[1];}
 function gira(){slab.style.setProperty('--rz',rz+'deg');slab.style.setProperty('--rx',rx+'deg')}
 $('esp').innerHTML=ESP.map(e=>`<button type="button" aria-pressed="${e[0]===mm}" data-m="${e[0]}">${e[0]} mm</button>`).join('');
 $$('#esp button').forEach(b=>b.addEventListener('click',()=>{mm=+b.dataset.m;$$('#esp button').forEach(x=>x.setAttribute('aria-pressed',x===b));placa();monta()}));
+$('tam').innerHTML=TAM.map(e=>`<button type="button" aria-pressed="${e[0]===cm}" data-t="${e[0]}">${e[0]} × ${e[0]} cm</button>`).join('');
+$$('#tam button').forEach(b=>b.addEventListener('click',()=>{cm=+b.dataset.t;$$('#tam button').forEach(x=>x.setAttribute('aria-pressed',x===b));placa();monta()}));
 $('swp').innerHTML=COLS.map((c,i)=>`<button type="button" style="background:${c}" aria-label="${NAMES[i]}" title="${NAMES[i]}" aria-pressed="${i===pc}" data-c="${i}"></button>`).join('');
 $$('#swp button').forEach(b=>b.addEventListener('click',()=>{pc=+b.dataset.c;$$('#swp button').forEach(x=>x.setAttribute('aria-pressed',x===b));placa();monta()}));
 /* arrastar para girar: serve para a placa e para o simulador */
@@ -107,7 +113,7 @@ function formMsg(){const m=$('m2').value.match(/\d+(?:[,\.]\d+)?/),m2=m?m[0]:'',
 function monta(){$$('.wa').forEach(a=>{const k=a.dataset.msg,u=a.dataset.uso,b=a.dataset.b||'SITE';
  a.href=wa(u?'Olá! Quero um orçamento de piso da Threebor para: '+u+'.'+COMPLETAR
   :k==='desenho'?'Olá! Quero um orçamento de piso da Threebor com este desenho: '+desc()+'.'+COMPLETAR
-  :k==='placa'?'Olá! Quero um orçamento de piso da Threebor. Placa de '+mm+' mm, cor '+NAMES[pc]+'.'+COMPLETAR
+  :k==='placa'?'Olá! Quero um orçamento de piso da Threebor. Placa de '+cm+' × '+cm+' cm, '+mm+' mm, cor '+NAMES[pc]+'.'+COMPLETAR
   :k==='form'?formMsg():'Olá! Vim pelo site da Threebor e quero um orçamento de piso de borracha.'+COMPLETAR,b)})}
 $$('.chips button').forEach(b=>b.addEventListener('click',()=>{usoSel=b.textContent;$$('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));monta()}));
 ['cidade','m2'].forEach(i=>$(i).addEventListener('input',monta));

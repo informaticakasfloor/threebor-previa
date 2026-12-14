@@ -36,8 +36,10 @@ async def main():
             ok(not await pg.evaluate('document.documentElement.scrollWidth>innerWidth'), f'{nome}: sem rolagem lateral')
             links = await pg.evaluate("[...document.querySelectorAll('.wa')].map(a=>a.href)")
             ok(len(links) == 9 and all(l.startswith('https://wa.me/55') and 'ref%20TB-' in l for l in links), f'{nome}: 9 botões com número e código')
-            await pg.click('#esp button[data-m="50"]')
-            ok('Placa de 50 mm' in await pg.evaluate("decodeURIComponent(document.querySelector('[data-b=PLACA]').href)"), f'{nome}: espessura entra na mensagem')
+            await pg.click('#esp button[data-m="50"]'); await pg.click('#tam button[data-t="50"]')
+            msg = await pg.evaluate("decodeURIComponent(document.querySelector('[data-b=PLACA]').href)")
+            ok('Placa de 50 × 50 cm, 50 mm' in msg, f'{nome}: medida e espessura entram na mensagem')
+            ok(await pg.evaluate("document.getElementById('area').textContent") == '0,25 m²', f'{nome}: área por placa muda com a medida')
             await pg.evaluate("document.getElementById('board').scrollIntoView({block:'center'})")
             cor = "getComputedStyle(document.querySelector('.tile[data-i=\"27\"]')).backgroundColor"
             antes = await pg.evaluate(cor); await pg.evaluate("document.querySelector('.tile[data-i=\"27\"]').click()"); await pg.wait_for_timeout(500)
