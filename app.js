@@ -43,7 +43,7 @@ try{ORIGEM=origemAtual();
 const ref=b=>'TB-'+b+'-'+ORIGEM;
 
 /* ===== Placa 3D ===== */
-/* Espessuras no mesmo padrão da prévia da Kasfloor (10 a 50 mm). Confirmar com a fábrica quais a Threebor faz. */
+/* Espessuras e medidas iguais às da Kasfloor (a Threebor fabrica a mesma linha, confirmado pelo Gabriel em 14/12) */
 const ESP=[[10,'Academia'],[15,'Academia'],[20,'Academia e play com brinquedo baixo'],[25,'Play com brinquedo baixo'],[30,'Play com brinquedo baixo ou alto'],[40,'Play com brinquedo alto'],[50,'Play com brinquedo alto']];
 /* Medidas da placa no mesmo padrão da Kasfloor: 50 × 50 cm e 100 × 100 cm */
 const TAM=[[50,'0,25 m²','4 placas'],[100,'1 m²','1 placa']];
