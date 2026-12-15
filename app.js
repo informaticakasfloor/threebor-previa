@@ -3,7 +3,7 @@
 'use strict';
 /* ===== CONFIGURAÇÃO: trocar só aqui ===== */
 const CFG={
- NUMS:['5511997030990','5527998333563'], // WhatsApps que atendem a Threebor (55 + DDD + número). Cada visitante cai em um deles e fica com ele.
+ NUMS:['5527998333563'], // WhatsApp que atende a Threebor (Luiz). Pode ter mais de um; cada visitante cai em um e fica com ele. (15/12: Fabiana saiu)
  HORARIO:'Segunda a sexta, das 7h às 16h24',  // jornada de 42 h semanais (EC 141/2026, a partir de 16/12/2026). Vazio = não aparece
  REG_URL:'',          // endereço do Apps Script da planilha de contatos. Vazio = não registra
  PIXEL_ID:'',         // Pixel da Meta da Threebor. Vazio = desligado
